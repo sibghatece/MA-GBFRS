@@ -1,0 +1,1 @@
+Friedman test over 63 dataset x noise cells, 13 methods: chi2 = 304.748, p = 4.73e-58
