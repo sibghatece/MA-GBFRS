@@ -7,4 +7,4 @@ Fold set,G,M,S,Leakage-free,Optimistic,p vs GBFRS (LF),p vs GBFRS (Opt)
 (b) Confirmation folds,T,Ratio,Full path,77.29,78.23,<0.001,<0.001
 (b) Confirmation folds,"T̂, binomial test",Ratio,Full path,77.10,77.10,<0.001,0.568
 (b) Confirmation folds,"T̂, purity split",Ratio,Full path,77.30,77.30,<0.001,0.310
-(b) Confirmation folds,"Significance test, overlap splitting",Ratio,Full path,77.08,77.08,<0.001,0.980
+(b) Confirmation folds,"G-test, overlap splitting",Ratio,Full path,77.08,77.08,<0.001,0.980
