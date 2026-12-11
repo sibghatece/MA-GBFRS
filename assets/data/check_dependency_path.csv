@@ -1,0 +1,10 @@
+dataset,T,first_stop,path_max,n_features
+zoo,0.95,14,14,16
+lymphography,0.6,12,12,18
+primary-tumor,0.8,16,16,17
+balance-scale,0.95,4,4,4
+iono,0.95,11,15,34
+Diabetes,0.65,8,8,8
+wdbc,0.9,19,19,30
+audit_risk,0.75,10,10,24
+wine,0.7,7,7,13
