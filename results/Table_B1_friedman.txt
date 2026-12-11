@@ -1,0 +1,2 @@
+Optimistic protocol: Friedman chi2 = 275.868, p = 5.38e-52
+Leakage-free protocol: Friedman chi2 = 304.748, p = 4.73e-58
