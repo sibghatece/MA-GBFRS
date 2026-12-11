@@ -66,6 +66,7 @@ python summarise_both.py
 python summarise_extra.py
 python gbfrs_summarise.py
 python make_assets.py
+python make_supplementary.py
 ```
 
 **Full re-run of the experiments.** This takes far longer than the summaries. Each run is resumable: finished jobs are kept in `jobs/` and skipped on restart. Set `NJOBS` to the number of parallel workers.
@@ -92,7 +93,8 @@ Then run the summary commands above. The development folds (`run_proposed.py`, `
 code/      method, baselines, experiment and summary scripts
 data/      benchmark datasets and the accuracies printed in Table II of the GBFRS paper
 results/   fold-level results (*_folds.csv, *_runs.csv) and summary tables (Table_*.csv)
-assets/    figures (TIFF, SVG, PNG) and tables of the paper, made by make_assets.py
+assets/    figures (TIFF, SVG, PNG) and tables of the paper, made by make_assets.py,
+           and Supplementary_Material.docx, made by make_supplementary.py
 ```
 
 | Script | What it does |
@@ -107,6 +109,7 @@ assets/    figures (TIFF, SVG, PNG) and tables of the paper, made by make_assets
 | `run_optimistic.py`, `summarise_both.py` | Optimistic comparison and both protocols side by side |
 | `summarise_extra.py` | Optimistic W/T/L of MA-GBFRS and the 25-30 % noise comparison |
 | `make_assets.py` | Figures and tables |
+| `make_supplementary.py` | One Word file with Figs. S1-S6 and Tables S1-S16 |
 
 ## Acknowledgements
 
