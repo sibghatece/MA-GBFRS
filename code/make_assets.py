@@ -309,7 +309,7 @@ def fig02():
     # 2. 15 % of labels flipped with the label-noise routine used in all experiments.
     # 3. (a) balls from the GBFRS generator with T = 0.95; (b) balls from the MA-GBFRS-PF generator
     #    (T_hat from leave-one-out 5-NN disagreement, binomial test at alpha = 0.05).
-    # 4. Circle: centre = member mean, radius = mean member distance; solid = class 1, dashed = class 2.
+    # 4. Circle: center = member mean, radius = mean member distance; solid = class 1, dashed = class 2.
     import gbfrs_lib as G
     import proposed_lib as P
     X, y, yn = toy_data()
@@ -318,7 +318,7 @@ def fig02():
     th = P.t_hat(X, yn)
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.5))
     draw_balls(axs[0], X, yn, b_t)
-    axs[0].set_title(f"(a) Fixed T = 0.95: {len(b_t)} balls")
+    axs[0].set_title(f"(a) Fixed $T$ = 0.95: {len(b_t)} balls")
     draw_balls(axs[1], X, yn, b_e)
     axs[1].set_title(f"(b) $\\hat{{T}}$ = {th:.2f} with binomial test: {len(b_e)} balls")
     for ax in axs:
@@ -330,7 +330,7 @@ def fig02():
 def fig03():
     # Methods: Fig02.tiff
     # 1. Schematic of two balls of different classes; no data are plotted.
-    # 2. The centre distance d is the same in (a) and (b); only the radii change.
+    # 2. The center distance d is the same in (a) and (b); only the radii change.
     # 3. Values printed are computed from the drawn geometry with p_j = 1.
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.6))
     d = 1.0
@@ -442,7 +442,7 @@ def fig06(st_o, st_l):
                 if val >= 5:
                     ax.text(start + val / 2, i, str(val), ha="center", va="center", fontsize=7, color=col)
         ax.set_xlim(0, 63); ax.set_xticks([0, 20, 40, 63]); ax.set_title(ttl)
-        ax.set_xlabel("Dataset x noise cells (n = 63)")
+        ax.set_xlabel("Dataset × noise cells ($n$ = 63)")
         ax.set_yticks(yy); ax.set_yticklabels(order)
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, ["MA-GBFRS wins", "Tie", "MA-GBFRS loses"], loc="upper center", ncol=3, bbox_to_anchor=(0.55, 1.06))
@@ -473,8 +473,8 @@ def fig07(eta):
 def fig08(cells, fn):
     # Methods: FigS5.tiff
     # 1. Leakage-free protocol, 630 folds: mean accuracy over the 63 cells against mean run time per fold.
-    # 2. Run time includes the inner 3-fold CV tuning of each method's parameter; marker area is proportional
-    #    to the mean fraction of features kept. All features (no selection, no run time) is the dashed line.
+    # 2. Run time includes the inner 3-fold CV tuning of each method's parameter.
+    #    All features (no selection, no run time) is the dashed line.
     fig, ax = plt.subplots(figsize=(3.5, 3.2))
     f = fn[fn.method.isin(KEY2NAME)].copy(); f["method"] = f.method.map(KEY2NAME)
     from gbfrs_lib import load_dataset
@@ -491,7 +491,7 @@ def fig08(cells, fn):
         if m == "All features":
             continue
         x0, y0 = s.loc[m, "sec"], acc[m] * 100
-        ax.scatter(x0, y0, s=10 + 40 * s.loc[m, "frac"], c="black" if m.startswith("MA-GBFRS") else "0.6",
+        ax.scatter(x0, y0, s=28, c="black" if m.startswith("MA-GBFRS") else "0.6",
                    ec="black", lw=0.5, zorder=3)
         dx, dy, ha = offs[m]
         lead = dict(arrowprops=dict(arrowstyle="-", lw=0.5, color="black", shrinkA=0, shrinkB=3)) \
@@ -538,8 +538,8 @@ def figS2(op):
         m = s.groupby("T").acc.mean()
         ax.plot(m.index, m.values * 100, label=lab, **st)
     pf = op[op.method == "Proposed"].acc.mean()   # run key of MA-GBFRS-PF
-    ax.axhline(pf * 100, color="black", ls="--", lw=0.8, label="MA-GBFRS-PF (no T)")
-    ax.set_xlabel("Purity threshold T"); ax.set_ylabel("Mean accuracy (%)")
+    ax.axhline(pf * 100, color="black", ls="--", lw=0.8, label="MA-GBFRS-PF (no $T$)")
+    ax.set_xlabel("Purity threshold $T$"); ax.set_ylabel("Mean accuracy (%)")
     ax.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2, fontsize=7); ax.margins(0.04)
     save_tiff(fig, "FigS6_T_sensitivity"); return fig
 
@@ -547,13 +547,14 @@ def figS2(op):
 def figS3():
     # Methods: FigS3.tiff
     # 1. Development folds (repeated stratified 5-fold, 2 repeats, seed 2026), leakage-free protocol.
-    # 2. Mean accuracy over 63 dataset x noise cells of the 8 combinations of G (T or significance-test
+    # 2. Mean accuracy over 63 dataset x noise cells of the 8 combinations of G (T or G-test
     #    splitting), M (paper or ratio measure) and S (first stop or full path), and of all features.
     ab = pd.read_csv(os.path.join(RES, "protoB_ablation_folds.csv"))
     c = ab.groupby(["dataset", "noise", "method"]).acc.mean().unstack("method")
     m = c.mean().sort_values()
-    lab = {k: k.replace("GT_", "T, ").replace("Gsig_", "sig, ").replace("Mpaper_", "paper, ")
-           .replace("Mratio_", "ratio, ").replace("Sfirst", "first").replace("Spath", "path") for k in m.index}
+    lab = {k: k.replace("GT_", "$T$, ").replace("Gsig_", "G-test, ").replace("Mpaper_", "Paper, ")
+           .replace("Mratio_", "Ratio, ").replace("Sfirst", "First stop").replace("Spath", "Full path")
+           for k in m.index}
     lab["ALL"] = "All features"; lab["GT_Mpaper_Sfirst"] += " (GBFRS)"
     fig, ax = plt.subplots(figsize=(3.5, 2.8))
     yy = np.arange(len(m))
@@ -590,10 +591,10 @@ def build_tables(cells, so, sl, chi_o, pf_o, chi_l, pf_l, published, fn, eta):
     import baselines_lib as BL
     rows = [["FAR_FIE", REF["FAR_FIE"], "Similarity width w", "0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0"],
             ["FRFS", REF["FRFS"], "None", "-"],
-            ["FS_NDEM", REF["FS_NDEM"], "Neighbourhood radius δ", "0.04, 0.06, 0.08, 0.10, 0.14, 0.20, 0.30, 0.40"],
+            ["FS_NDEM", REF["FS_NDEM"], "Neighborhood radius δ", "0.04, 0.06, 0.08, 0.10, 0.14, 0.20, 0.30, 0.40"],
             ["FRDMAR", REF["FRDMAR"], "None", "-"],
-            ["FNRS", REF["FNRS"], "λ × α", "{0.1, 0.3, 0.5} x {0.5, 0.75, 1.0}"],
-            ["HANDI", REF["HANDI"], "Neighbourhood radius δ", "0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50"],
+            ["FNRS", REF["FNRS"], "λ × α", "{0.1, 0.3, 0.5} × {0.5, 0.75, 1.0}"],
+            ["HANDI", REF["HANDI"], "Neighborhood radius δ", "0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50"],
             ["GBFRS", REF["GBFRS"], "Purity threshold T", "0.60 to 0.95, step 0.05"],
             ["GBFRS (code)", REF["GBFRS (code)"], "Purity threshold T", "0.60 to 0.95, step 0.05"],
             ["MA-GBFRS", "This work", "Purity threshold T", "0.60 to 0.95, step 0.05"],
@@ -633,13 +634,13 @@ def build_tables(cells, so, sl, chi_o, pf_o, chi_l, pf_l, published, fn, eta):
         mm, ss = ("Paper", "First stop") if nm == "GBFRS" else ("Ratio", "Full path")
         rows.append(["(b) Confirmation folds", g, mm, ss, pct(fl[nm].mean()), pct(fo[nm].mean()), fmt_p(pl), fmt_p(po)])
     lf2 = cells["fn"]; op2 = cells["op_all"]
-    for k, g in (("Gest", "T̂, purity split"), ("Gsigov", "Significance test, overlap splitting")):
+    for k, g in (("Gest", "T̂, purity split"), ("Gsigov", "G-test, overlap splitting")):
         a = lf2[lf2.method == k].groupby(["dataset", "noise"]).acc.mean()
         b = op2[op2.method == k].groupby(["dataset", "noise"]).acc.mean()
         pl = wilcoxon(a.values, fl["GBFRS"].loc[a.index].values).pvalue
         po = wilcoxon(b.values, fo["GBFRS"].loc[b.index].values).pvalue
         rows.append(["(b) Confirmation folds", g, "Ratio", "Full path", pct(a.mean()), pct(b.mean()), fmt_p(pl), fmt_p(po)])
-    T["IV"] = ("Ablation of the three changes, mean accuracy (%) over 63 dataset x noise cells",
+    T["IV"] = ("Ablation of the three changes, mean accuracy (%) over 63 dataset × noise cells",
                pd.DataFrame(rows, columns=["Fold set", "G", "M", "S", "Leakage-free", "Optimistic",
                                            "p vs GBFRS (LF)", "p vs GBFRS (Opt)"]))
     # ---- Table V: per-dataset accuracy, averaged over the 7 noise levels
@@ -699,9 +700,10 @@ def build_tables(cells, so, sl, chi_o, pf_o, chi_l, pf_l, published, fn, eta):
         g = df.groupby(["noise", "dataset", "method"]).acc
         mean, sd = g.mean().unstack("method")[ORDER], g.std().unstack("method")[ORDER]
         for nz in NOISE:
-            t = (mean.loc[nz].reindex(DS) * 100).round(2).astype(str) + " ± " + (sd.loc[nz].reindex(DS) * 100).round(2).astype(str)
+            f2 = lambda df_: (df_.reindex(DS) * 100).apply(lambda col: col.map(lambda v: f"{v:.2f}"))
+            t = f2(mean.loc[nz]) + " ± " + f2(sd.loc[nz])
             t.index = [DS_LABEL[d] for d in DS]
-            S[f"{lab}_{int(nz * 100):02d}"] = (f"Accuracy (%) at {int(nz * 100)} % label noise, {lab} protocol (mean ± SD over 10 folds)",
+            S[f"{lab}_{int(nz * 100):02d}"] = (f"Accuracy (%) at {int(nz * 100)} percent label noise, {lab} protocol, mean ± SD",
                                                t.reset_index().rename(columns={"index": "Dataset"}))
     return T, S
 
