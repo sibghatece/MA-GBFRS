@@ -1,0 +1,10 @@
+Dataset,Samples,Features,Classes
+Zoo,59,16,7
+Lymphography,148,18,4
+Primary-tumor,295,17,21
+Balance-scale,625,4,3
+Ionosphere,350,34,2
+Diabetes,768,8,2
+WDBC,569,30,2
+Audit-risk,722,24,2
+Wine,178,13,3

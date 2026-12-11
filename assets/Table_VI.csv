@@ -1,0 +1,11 @@
+Method,Source,Protocol,0 %,5 %,10 %,15 %,20 %,25 %,30 %,Mean
+FAR_FIE,"Hu et al., 2006","Published [GBFRS, Table II]",84.27,76.82,71.58,67.87,60.89,55.05,52.67,67.02
+FS_NDEM,"Hu et al., 2010","Published [GBFRS, Table II]",76.74,71.08,65.93,61.77,56.75,50.55,47.65,61.50
+FRDMAR,"Chen and Zhao, 2010","Published [GBFRS, Table II]",84.49,77.91,71.34,68.05,60.87,53.59,51.30,66.79
+FNRS,"Wang et al., 2016","Published [GBFRS, Table II]",74.02,70.94,65.58,60.91,55.30,54.20,46.32,61.04
+HANDI,"Wang et al., 2018","Published [GBFRS, Table II]",88.40,82.65,74.40,69.70,63.41,55.51,52.91,69.57
+GBFRS,"Lian et al., 2026","Published [GBFRS, Table II]",87.43,83.96,78.56,71.88,68.57,62.00,58.10,72.93
+MA-GBFRS,This work,Optimistic,81.19,81.04,80.77,79.42,78.40,75.18,71.62,78.23
+MA-GBFRS-PF,This work,Optimistic,80.09,79.98,79.76,78.01,76.46,74.61,70.82,77.10
+MA-GBFRS,This work,Leakage-free,80.51,80.46,79.93,78.33,77.38,74.18,70.23,77.29
+MA-GBFRS-PF,This work,Leakage-free,80.09,79.98,79.76,78.01,76.46,74.61,70.82,77.10
