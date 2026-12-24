@@ -91,6 +91,9 @@ def load_dataset(name):
         df, k = _read_arff(f"{DATA_DIR}/wine.arff")
         tgt = [c for c in df.columns if c.lower() in ("class", "type")][0]
         X, y = _encode(df, k, tgt)
+    elif name in DATASETS_EXTRA:      # UCI tables cleaned by code/prepare_uci_extra.py (label in last column)
+        t = pd.read_csv(f"{DATA_DIR}/uci_extra/{name}.csv", header=None).values.astype(float)
+        X, y = t[:, :-1], t[:, -1]
     else:
         raise ValueError(name)
     _, y = np.unique(y.astype(str), return_inverse=True)
@@ -101,6 +104,7 @@ def load_dataset(name):
 
 DATASETS = ["zoo", "lymphography", "primary-tumor", "balance-scale", "iono",
             "Diabetes", "wdbc", "audit_risk", "wine"]
+DATASETS_EXTRA = ["sonar", "libras", "musk1", "arrhythmia", "hillvalley606"]
 
 
 def minmax_fit(Xtr):
@@ -247,11 +251,14 @@ def _code_measure(D, L, W, nB):
     return tot / np.sqrt(nB)
 
 
+KMAX = None   # cap on the search length (None = all features); set by the runner for wide data
+
+
 def forward_search(C, L, W, measure):
     d = C.shape[1]
     sel, rest, best = [], list(range(d)), -np.inf
     D2 = np.zeros((len(C), len(C)))
-    while rest:
+    while rest and (KMAX is None or len(sel) < KMAX):
         cand = []
         for a in rest:
             Da = D2 + (C[:, a][:, None] - C[:, a][None, :]) ** 2

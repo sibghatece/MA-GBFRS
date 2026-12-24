@@ -7,5 +7,9 @@ FNRS,"Wang et al., 2016",λ × α,"{0.1, 0.3, 0.5} × {0.5, 0.75, 1.0}"
 HANDI,"Wang et al., 2018",Neighborhood radius δ,"0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50"
 GBFRS,"Lian et al., 2026",Purity threshold T,"0.60 to 0.95, step 0.05"
 GBFRS (code),"Lian et al., 2026 (released code)",Purity threshold T,"0.60 to 0.95, step 0.05"
-MA-GBFRS,This work,Purity threshold T,"0.60 to 0.95, step 0.05"
-MA-GBFRS-PF,This work,None (T estimated),-
+MAFRFS,"Xu et al., 2026",Pool size × margin × prefix fraction,"{2, 3, 4} × {global, local} × {0.3, 0.5, 0.7, 0.9}"
+GBRS,"Xia et al., 2025",Lower bound of ball size,"2, 4, 6, 8, 12, 16, 24, 32 (at most 2|A|)"
+FNIB,"Yang et al., 2022",δ × λ × prefix fraction,"{0.2, 0.4} × {1.2, 1.6} × {0.1, 0.3, 0.5, 0.7, 0.9}"
+SFW,"Yang et al., 2025",α × k × prefix fraction,"{0.2, 0.4} × {5, 10} × {0.1, 0.3, 0.5, 0.7, 0.9}"
+MA-GBFRS,Proposed,Purity threshold T,"0.60 to 0.95, step 0.05"
+MA-GBFRS-PF,Proposed,None (T estimated),-

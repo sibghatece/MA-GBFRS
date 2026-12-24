@@ -1,0 +1,6 @@
+Step,LF: Δ,LF: W/T/L,LF: p (Holm),Opt: Δ,Opt: W/T/L,Opt: p (Holm)
+Full path vs GBFRS,+2.16,6/7/1,0.103,+1.05,2/11/1,0.984
+Margin vs GBFRS,+2.79,10/4/0,0.015,+2.05,9/5/0,0.001
+Margin added to full path,+0.92,10/3/1,0.032,+1.08,10/4/0,0.001
+Full path added to margin,+0.28,3/11/0,0.295,+0.09,1/12/1,0.984
+MA-GBFRS vs all features,-0.37,4/7/3,1.000,+0.71,8/4/2,0.203

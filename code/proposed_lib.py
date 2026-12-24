@@ -21,6 +21,7 @@ from sklearn.cluster import KMeans
 import gbfrs_lib as G
 
 ALPHA = 0.05
+KMAX = None       # cap on the search length (None = all features); set by the runner for wide data
 
 
 # ------------------------------------------------------------------ granulation 'sig'
@@ -92,7 +93,7 @@ def _select(X, y, balls, measure, stop):
     sel, rest = [], list(range(d))
     D2 = np.zeros((m, m)); S2 = np.zeros(len(y))
     path, best = [], -np.inf
-    while rest:
+    while rest and (KMAX is None or len(sel) < KMAX):
         vals = []
         for a in rest:
             vals.append(dep(D2 + (C[:, a][:, None] - C[:, a][None, :]) ** 2, S2 + diff2[:, a], len(sel) + 1))
