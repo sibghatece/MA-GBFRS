@@ -1,0 +1,61 @@
+classifier,protocol,level,N,test,A,B,mean_A,mean_B,diff,W/T/L,p,p_holm
+knn,Opt,datasets,14,full path vs GBFRS,ABL_path,GBFRS,73.2654,72.2141,1.0513,2/11/1,0.4922,0.9844
+knn,Opt,datasets,14,margin vs GBFRS,ABL_margin,GBFRS,74.2638,72.2141,2.0497,9/5/0,0.0002,0.0012
+knn,Opt,datasets,14,margin added to full path,MA-GBFRS,ABL_path,74.3498,73.2654,1.0844,10/4/0,0.0002,0.0012
+knn,Opt,datasets,14,full path added to margin,MA-GBFRS,ABL_margin,74.3498,74.2638,0.086,1/12/1,0.5566,0.9844
+knn,Opt,datasets,14,MA-GBFRS vs all features,MA-GBFRS,ALL,74.3498,73.6385,0.7112,8/4/2,0.0676,0.2029
+knn,Opt,cells,96,full path vs GBFRS,ABL_path,GBFRS,73.1597,72.1718,0.9878,16/70/10,0.1726,0.3452
+knn,Opt,cells,96,margin vs GBFRS,ABL_margin,GBFRS,74.1629,72.1718,1.9911,62/25/9,0.0,0.0
+knn,Opt,cells,96,margin added to full path,MA-GBFRS,ABL_path,74.2371,73.1597,1.0774,59/31/6,0.0,0.0
+knn,Opt,cells,96,full path added to margin,MA-GBFRS,ABL_margin,74.2371,74.1629,0.0741,11/73/12,0.4757,0.4757
+knn,Opt,cells,96,MA-GBFRS vs all features,MA-GBFRS,ALL,74.2371,73.5105,0.7266,57/22/17,0.0,0.0001
+knn,LF,datasets,14,full path vs GBFRS,ABL_path,GBFRS,72.3514,70.1939,2.1575,6/7/1,0.0342,0.1025
+knn,LF,datasets,14,margin vs GBFRS,ABL_margin,GBFRS,72.987,70.1939,2.7931,10/4/0,0.0031,0.0153
+knn,LF,datasets,14,margin added to full path,MA-GBFRS,ABL_path,73.2675,72.3514,0.9161,10/3/1,0.0081,0.0322
+knn,LF,datasets,14,full path added to margin,MA-GBFRS,ABL_margin,73.2675,72.987,0.2805,3/11/0,0.1475,0.2949
+knn,LF,datasets,14,MA-GBFRS vs all features,MA-GBFRS,ALL,73.2675,73.6385,-0.371,4/7/3,1.0,1.0
+knn,LF,cells,96,full path vs GBFRS,ABL_path,GBFRS,72.2529,70.2306,2.0224,36/43/17,0.0012,0.0036
+knn,LF,cells,96,margin vs GBFRS,ABL_margin,GBFRS,72.9057,70.2306,2.6751,57/23/16,0.0,0.0
+knn,LF,cells,96,margin added to full path,MA-GBFRS,ABL_path,73.1649,72.2529,0.9119,55/25/16,0.0,0.0
+knn,LF,cells,96,full path added to margin,MA-GBFRS,ABL_margin,73.1649,72.9057,0.2592,27/56/13,0.0407,0.0813
+knn,LF,cells,96,MA-GBFRS vs all features,MA-GBFRS,ALL,73.1649,73.5105,-0.3456,32/29/35,0.6027,0.6027
+cart,Opt,datasets,14,full path vs GBFRS,ABL_path,GBFRS,65.8842,65.0597,0.8246,2/12/0,0.2036,0.3203
+cart,Opt,datasets,14,margin vs GBFRS,ABL_margin,GBFRS,66.1603,65.0597,1.1006,8/4/2,0.0803,0.314
+cart,Opt,datasets,14,margin added to full path,MA-GBFRS,ABL_path,66.3267,65.8842,0.4424,6/6/2,0.0785,0.314
+cart,Opt,datasets,14,full path added to margin,MA-GBFRS,ABL_margin,66.3267,66.1603,0.1664,1/13/0,0.1602,0.3203
+cart,Opt,datasets,14,MA-GBFRS vs all features,MA-GBFRS,ALL,66.3267,64.513,1.8137,12/1/1,0.0107,0.0537
+cart,Opt,cells,96,full path vs GBFRS,ABL_path,GBFRS,65.8867,65.145,0.7418,22/62/12,0.0366,0.1099
+cart,Opt,cells,96,margin vs GBFRS,ABL_margin,GBFRS,66.1609,65.145,1.016,51/25/20,0.0018,0.0074
+cart,Opt,cells,96,margin added to full path,MA-GBFRS,ABL_path,66.2876,65.8867,0.4009,42/30/24,0.0427,0.1099
+cart,Opt,cells,96,full path added to margin,MA-GBFRS,ABL_margin,66.2876,66.1609,0.1267,15/61/20,0.5727,0.5727
+cart,Opt,cells,96,MA-GBFRS vs all features,MA-GBFRS,ALL,66.2876,64.5195,1.7681,68/16/12,0.0,0.0
+cart,LF,datasets,14,full path vs GBFRS,ABL_path,GBFRS,64.3329,63.4412,0.8917,2/9/3,0.4697,1.0
+cart,LF,datasets,14,margin vs GBFRS,ABL_margin,GBFRS,64.5211,63.4412,1.0798,7/4/3,0.1726,0.863
+cart,LF,datasets,14,margin added to full path,MA-GBFRS,ABL_path,64.7093,64.3329,0.3764,6/5/3,0.3396,1.0
+cart,LF,datasets,14,full path added to margin,MA-GBFRS,ABL_margin,64.7093,64.5211,0.1882,2/9/3,1.0,1.0
+cart,LF,datasets,14,MA-GBFRS vs all features,MA-GBFRS,ALL,64.7093,64.513,0.1963,5/7/2,0.2676,1.0
+cart,LF,cells,96,full path vs GBFRS,ABL_path,GBFRS,64.3477,63.5466,0.8011,33/42/21,0.1039,0.4154
+cart,LF,cells,96,margin vs GBFRS,ABL_margin,GBFRS,64.5287,63.5466,0.9821,47/20/29,0.0383,0.1915
+cart,LF,cells,96,margin added to full path,MA-GBFRS,ABL_path,64.695,64.3477,0.3472,47/16/33,0.1303,0.4154
+cart,LF,cells,96,full path added to margin,MA-GBFRS,ABL_margin,64.695,64.5287,0.1662,30/42/24,0.4599,0.7768
+cart,LF,cells,96,MA-GBFRS vs all features,MA-GBFRS,ALL,64.695,64.5195,0.1754,37/31/28,0.3884,0.7768
+svm,Opt,datasets,14,full path vs GBFRS,ABL_path,GBFRS,78.6909,77.8518,0.8391,3/11/0,0.0137,0.0684
+svm,Opt,datasets,14,margin vs GBFRS,ABL_margin,GBFRS,78.2433,77.8518,0.3915,3/9/2,0.6355,1.0
+svm,Opt,datasets,14,margin added to full path,MA-GBFRS,ABL_path,78.4203,78.6909,-0.2707,1/9/4,0.8394,1.0
+svm,Opt,datasets,14,full path added to margin,MA-GBFRS,ABL_margin,78.4203,78.2433,0.1769,2/12/0,0.1602,0.6406
+svm,Opt,datasets,14,MA-GBFRS vs all features,MA-GBFRS,ALL,78.4203,78.85,-0.4297,1/10/3,0.2439,0.7317
+svm,Opt,cells,96,full path vs GBFRS,ABL_path,GBFRS,78.6489,77.8813,0.7676,16/76/4,0.0014,0.0072
+svm,Opt,cells,96,margin vs GBFRS,ABL_margin,GBFRS,78.2066,77.8813,0.3252,25/44/27,0.6029,0.6029
+svm,Opt,cells,96,margin added to full path,MA-GBFRS,ABL_path,78.366,78.6489,-0.2829,19/45/32,0.0718,0.2871
+svm,Opt,cells,96,full path added to margin,MA-GBFRS,ABL_margin,78.366,78.2066,0.1595,14/78/4,0.1814,0.4798
+svm,Opt,cells,96,MA-GBFRS vs all features,MA-GBFRS,ALL,78.366,78.8009,-0.4349,20/46/30,0.1599,0.4798
+svm,LF,datasets,14,full path vs GBFRS,ABL_path,GBFRS,78.1156,76.6419,1.4737,5/9/0,0.001,0.0049
+svm,LF,datasets,14,margin vs GBFRS,ABL_margin,GBFRS,77.3871,76.6419,0.7452,3/8/3,0.6848,0.7515
+svm,LF,datasets,14,margin added to full path,MA-GBFRS,ABL_path,77.7118,78.1156,-0.4038,2/8/4,0.3757,0.7515
+svm,LF,datasets,14,full path added to margin,MA-GBFRS,ABL_margin,77.7118,77.3871,0.3247,4/9/1,0.1309,0.3926
+svm,LF,datasets,14,MA-GBFRS vs all features,MA-GBFRS,ALL,77.7118,78.85,-1.1382,1/5/8,0.0215,0.0859
+svm,LF,cells,96,full path vs GBFRS,ABL_path,GBFRS,78.0913,76.7342,1.3571,36/55/5,0.0,0.0
+svm,LF,cells,96,margin vs GBFRS,ABL_margin,GBFRS,77.3686,76.7342,0.6344,27/37/32,0.8172,0.8172
+svm,LF,cells,96,margin added to full path,MA-GBFRS,ABL_path,77.6648,78.0913,-0.4265,23/38/35,0.015,0.04
+svm,LF,cells,96,full path added to margin,MA-GBFRS,ABL_margin,77.6648,77.3686,0.2962,22/66/8,0.0133,0.04
+svm,LF,cells,96,MA-GBFRS vs all features,MA-GBFRS,ALL,77.6648,78.8009,-1.1361,13/37/46,0.0,0.0

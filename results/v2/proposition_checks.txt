@@ -1,0 +1,6 @@
+independent implementation selects the same subset as proposed_lib.py: 56 of 56 sets of balls
+Proposition 1: 5600 random subsets, dependency above the mean purity in 0; 622 subsets meet the separation condition, dependency below half the mean purity in 0
+Proposition 2: 1120 random subsets, different from the classical dependency in 0
+Proposition 3: adding one random feature lowers the dependency in 1367 of 5600 cases (24.4 percent)
+Proposition 4 (margin): first-stop subset starts the full-path subset in 7840 of 7840 runs; the full path keeps extra features in 2254 (28.8 percent)
+Proposition 4 (GBFRS distance): first-stop subset starts the full-path subset in 7840 of 7840 runs; the full path keeps extra features in 2393 (30.5 percent)
