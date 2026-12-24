@@ -1,10 +1,11 @@
 """
 make_assets_v2.py  -  figures, tables and supplementary material of the paper
-                      (14 datasets, 15 methods, 5-NN, CART and SVM, optimistic and leakage-free protocols)
+                      (14 datasets, 16 methods, 5-NN, CART and SVM, optimistic and leakage-free protocols)
 
 Reads (no feature selector is re-run):
   ../results/v2_folds/*.csv.gz                     every job of run_v2.py (written by run_v2.py collect)
   ../results/Table_R1_reproduction_vs_paper.csv    reproduction of GBFRS under the authors' protocol
+  ../results/v2/selector_times.csv                 run times (written by time_selectors.py)
   ../data/gbfrs_published_table2.csv               accuracies printed in Table II of the GBFRS paper
 The parameter choice of both protocols, the dropped zero-flip cells and every statistical test come from
 analyze_v2.py (select, zero_flip_cells, compare, steps), so every number here matches results/v2/*.csv.
@@ -52,7 +53,7 @@ DS_LABEL = {"zoo": "Zoo", "lymphography": "Lymphography", "primary-tumor": "Prim
             "arrhythmia": "Arrhythmia", "hillvalley606": "Hill-Valley"}
 NAME = {"ALL": "All features", "GBFRS_code": "GBFRS (code)"}
 nm = lambda k: NAME.get(k, k)
-MAIN = AN.MAIN                                                  # the 15 compared methods (run keys)
+MAIN = AN.MAIN                                                  # the 16 compared methods (run keys)
 MAIN_LF = [m for m in MAIN if m != "GBRS"]                      # GBRS: optimistic only on the 5 wide sets
 ORDER = [nm(m) for m in MAIN]
 CLFS = AN.CLFS
@@ -61,7 +62,7 @@ REF = {"FAR_FIE": "Hu et al., 2006", "FRFS": "Jensen and Shen, 2009", "FS_NDEM":
        "FRDMAR": "Chen and Zhao, 2010", "FNRS": "Wang et al., 2016", "HANDI": "Wang et al., 2018",
        "GBFRS": "Lian et al., 2026", "GBFRS (code)": "Lian et al., 2026 (released code)",
        "MAFRFS": "Xu et al., 2026", "GBRS": "Xia et al., 2025", "FNIB": "Yang et al., 2022",
-       "SFW": "Yang et al., 2025"}
+       "WFRS": "Wang et al., 2025", "SFW": "Yang et al., 2025"}
 
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["Times New Roman", "TeX Gyre Termes", "Liberation Serif", "DejaVu Serif"],
@@ -80,12 +81,19 @@ def dims(d):
     return _DIMS[d]
 
 
+def selector_times():
+    """Mean time of one selector run on the first nine datasets, all measured on one processor core (time_selectors.py)."""
+    t = pd.read_csv(os.path.join(RES, "v2", "selector_times.csv"))
+    assert set(t.dataset) == set(DS9) and set(t.method) == set(MAIN) - {"ALL"}
+    return t.groupby("method").sec.mean().rename(index=nm)
+
+
 # ============================================================================ data and tests
 def load():
     df = AN.read_folds()
     assert set(df.dataset) == set(DS), sorted(set(df.dataset) ^ set(DS))
     n_jobs = df[["dataset", "noise", "rep", "fold", "method"]].drop_duplicates().shape[0]
-    assert n_jobs == 14 * 19 * 70, n_jobs
+    assert n_jobs == 14 * 20 * 70, n_jobs
     sel = {c: AN.select(df, c)[0] for c in CLFS}                # per-fold rows chosen by each protocol
     flips, dup = AN.zero_flip_cells(DS, NOISE)
     return df, sel, dup, flips
@@ -293,7 +301,7 @@ def fig_noise(sel):
     #    mean of 10 test folds.
     # 2. (a) leakage-free protocol: grid value chosen by inner 3-fold CV in each training fold;
     #    (b) optimistic protocol: grid value with the best mean test accuracy per dataset and noise level.
-    # 3. Six of the 15 methods are drawn; all are in Tables S2 and S5-S18.
+    # 3. Six of the 16 methods are drawn; all are in Tables S2 and S5-S18.
     show = ["MA-GBFRS", "MA-GBFRS-PF", "GBFRS", "MAFRFS", "FAR_FIE", "All features"]
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.45), sharey=True)
     out = {}
@@ -356,8 +364,8 @@ def fig_cd(t_opt, t_lf, n):
     #    ranked over the methods within each of the 14 datasets (1 = highest) and averaged.
     # 2. Critical difference from the Nemenyi test at alpha = 0.05; thick bars join methods whose mean
     #    ranks differ by less than it.
-    # 3. (a) leakage-free protocol, 14 methods (GBRS has no leakage-free result on the five wide
-    #    datasets); (b) optimistic protocol, 15 methods.
+    # 3. (a) leakage-free protocol, 15 methods (GBRS has no leakage-free result on the five wide
+    #    datasets); (b) optimistic protocol, 16 methods.
     fig = plt.figure(figsize=(3.5, 3.5))
     axs = [fig.add_axes([0.29, 0.52, 0.42, 0.46]), fig.add_axes([0.29, 0.01, 0.42, 0.46])]
     b = cd_panel(axs[0], t_lf.mean_rank, n, "(a) Leakage-free")
@@ -518,9 +526,10 @@ def figS_wtl(t_opt, t_lf):
 
 def figS_time(acc9, cost):
     # Methods: FigS4_accuracy_vs_time
-    # 1. Nine original datasets, all run on the same machine type: leakage-free 5-NN accuracy (mean over
-    #    the dataset means) against the mean time of one selector run on a training fold.
-    # 2. The time is averaged over every grid value, noise level and fold; All features is the dashed line.
+    # 1. Nine original datasets: leakage-free 5-NN accuracy (mean over the dataset means) against the mean
+    #    time of one selector run, measured for all selectors on one processor core (time_selectors.py).
+    # 2. The time is averaged over the datasets, noise levels and grid values that need their own search;
+    #    All features is the dashed line.
     # 3. Panel (b) enlarges the dashed box of panel (a), where the selectors within 1.5 points of
     #    All features lie.
     from matplotlib.patches import ConnectionPatch
@@ -547,13 +556,14 @@ def figS_time(acc9, cost):
             dx, dy, ha, va = pos.get(m, (6, 0, "left", "center"))
             ax.annotate(m, (x0, y0), xytext=(dx, dy), textcoords="offset points", fontsize=7, ha=ha, va=va,
                         fontweight="bold" if m == "MA-GBFRS" else "normal")
-    ax_a.set_xlim(0.06, 25); ax_a.set_ylim(min(t[2] for t in pts) - 1.2, by1 + 0.8)
+    xa0, xa1 = bx0 / 1.4, max(t[1] for t in pts) * 5                  # every selector stays inside the axis
+    ax_a.set_xlim(xa0, xa1); ax_a.set_ylim(min(t[2] for t in pts) - 1.2, by1 + 0.8)
     ax_b.set_xlim(bx0 / 1.1, bx1 * 1.1); ax_b.set_ylim(by0, by1)
     ax_a.add_patch(plt.Rectangle((bx0, by0), bx1 - bx0, by1 - by0, fill=False, ls=":", lw=0.8, ec="black"))
     for ya, yb in ((by1, 1.0), (by0, 0.0)):
         fig.add_artist(ConnectionPatch((bx1, ya), (0.0, yb), coordsA="data", coordsB="axes fraction",
                                        axesA=ax_a, axesB=ax_b, color="0.5", lw=0.5, ls=":"))
-    ax_a.text(20, allf - 0.3, "All features", fontsize=7, ha="right", va="top")
+    ax_a.text(xa1 / 1.1, allf - 0.3, "All features", fontsize=7, ha="right", va="top")
     ax_b.annotate("All features", (1.0, allf), xycoords=("axes fraction", "data"), xytext=(-2, 2),
                   textcoords="offset points", fontsize=7, ha="right", va="bottom")
     ax_a.set_ylabel("Mean 5-NN accuracy (%)")
@@ -623,11 +633,12 @@ def build_tables(df, sel, dup, eta, published):
         rows.append([DS_LABEL[d], X.shape[0], X.shape[1], len(np.unique(y))])
     T["I"] = ("Datasets", pd.DataFrame(rows, columns=["Dataset", "Samples", "Features", "Classes"]))
     # ---- Table II: methods and grids (checked against the libraries)
-    import baselines_lib as BL, mafrfs_lib as MF, gbrs_lib as GB, fnib_lib as FN, sfw_lib as SW
+    import baselines_lib as BL, mafrfs_lib as MF, gbrs_lib as GB, fnib_lib as FN, sfw_lib as SW, wfrs_lib as WF
     assert [d["w"] for d in BL.BASELINES["FAR_FIE"][1]] == [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
     assert [d["delta"] for d in BL.BASELINES["FS_NDEM"][1]] == [0.04, 0.06, 0.08, 0.1, 0.14, 0.2, 0.3, 0.4]
     assert [d["delta"] for d in BL.BASELINES["HANDI"][1]] == [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5]
     assert len(BL.BASELINES["FNRS"][1]) == 9 and len(MF.GRID) == 24 and len(FN.GRID) == 20 and len(SW.GRID) == 20
+    assert [g["delta"] for g in WF.GRID] == [0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.007, 0.008, 0.009, 0.01]
     assert [g["lbs"] for g in GB.grid(1000)] == [2, 4, 6, 8, 12, 16, 24, 32]
     rows = [["FAR_FIE", REF["FAR_FIE"], "Similarity width w", "0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0"],
             ["FRFS", REF["FRFS"], "None", "-"],
@@ -641,6 +652,7 @@ def build_tables(df, sel, dup, eta, published):
              "{2, 3, 4} × {global, local} × {0.3, 0.5, 0.7, 0.9}"],
             ["GBRS", REF["GBRS"], "Lower bound of ball size", "2, 4, 6, 8, 12, 16, 24, 32 (at most 2|A|)"],
             ["FNIB", REF["FNIB"], "δ × λ × prefix fraction", "{0.2, 0.4} × {1.2, 1.6} × {0.1, 0.3, 0.5, 0.7, 0.9}"],
+            ["WFRS", REF["WFRS"], "Stopping threshold δ", "0.001 to 0.010, step 0.001"],
             ["SFW", REF["SFW"], "α × k × prefix fraction", "{0.2, 0.4} × {5, 10} × {0.1, 0.3, 0.5, 0.7, 0.9}"],
             ["MA-GBFRS", "Proposed", "Purity threshold T", "0.60 to 0.95, step 0.05"],
             ["MA-GBFRS-PF", "Proposed", "None (T estimated)", "-"]]
@@ -699,7 +711,7 @@ def build_tables(df, sel, dup, eta, published):
             rank_cols[f"{CLF_LABEL[c]} {tag}"] = [f2(t.loc[m, "mean_rank"]) if m in t.index else "-" for m in ORDER]
     lf = sel["knn"]["LF"].copy(); lf["frac"] = lf.nfeat / lf.dataset.map(lambda d: dims(d)[1])
     kept = lf.groupby("method").frac.mean().rename(index=nm) * 100
-    t9 = df[df.dataset.isin(DS9)].groupby("method").sec.mean().rename(index=nm)
+    t9 = selector_times()
     rows = []
     for i, m in enumerate(ORDER):
         rows.append([m] + [rank_cols[k][i] for k in rank_cols] +
@@ -876,7 +888,9 @@ def add_table(doc, df, size, bold=frozenset(), total_width=None):
         for j, c in enumerate(df.columns):
             head = max((len(w) for w in str(c).split()), default=1)
             body = max((len(str(v)) for v in df.iloc[:, j]), default=1)
-            wts.append(max(head, body) + 1.5)
+            if str(c).isupper():                     # method names in capitals are wider than digits
+                head = min(1.5 * head, 12)
+            wts.append(max(head, body) + (4.0 if c == "Dataset" else 1.5))
         widths = [total_width * w / sum(wts) for w in wts]
         t.autofit = False                            # python-docx writes <w:tblLayout w:type="fixed"/>
         tblPr = t._tbl.tblPr
@@ -962,6 +976,11 @@ FIGS_S = [("FigS1_dependency_path", "Dependency along the greedy path.", 3.5),
           ("FigS6_T_sensitivity", "Accuracy against the purity threshold T.", 3.5)]
 
 
+AUTHORS = "Sibghatullah I. Khan, Amir Hussain, Usman Qamar, Kaizhu Huang, and Aihua Zheng"
+NOTE_05 = ("On Zoo and Libras, no label is changed at 5 percent, because the number of changed labels is rounded down within "
+           "each class, so these rows equal those of 0 percent.")
+
+
 def write_supplement(S, path, title):
     D = _docx(); Pt, Inches, WD_ALIGN_PARAGRAPH = D["Pt"], D["Inches"], D["WD_ALIGN_PARAGRAPH"]
     doc = D["Document"]()
@@ -970,7 +989,7 @@ def write_supplement(S, path, title):
     sec = doc.sections[0]
     for s in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
         setattr(sec, s, Inches(0.8))
-    for txt, size, after in (("Supplementary Material", 14, 6), (title, 12, 14)):
+    for txt, size, after in (("Supplementary Material", 14, 4), (title, 12, 4), (AUTHORS, 10, 8)):
         p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after = Pt(after)
         r = p.add_run(txt); r.font.size = Pt(size); r.bold = size == 14
     p = doc.add_paragraph(); r = p.add_run("S-I. Proofs of Propositions 1 to 4"); r.bold = True
@@ -997,10 +1016,14 @@ def write_supplement(S, path, title):
         doc.paragraphs[first].paragraph_format.page_break_before = new
         if i > 1 and not new:
             doc.paragraphs[first].paragraph_format.space_before = Pt(14)
-        t = add_table(doc, df, 6.5 if wide else 7.5, bold, total_width=9.8)
+        t = add_table(doc, df, 6.5 if wide else 7.5, bold, total_width=10.0 if wide else 9.8)
         for row in t.rows[:-1]:
             for cell in row.cells:
                 cell.paragraphs[0].paragraph_format.keep_with_next = True
+        if key in ("noise_LF_05", "noise_Opt_05"):
+            for cell in t.rows[-1].cells:
+                cell.paragraphs[0].paragraph_format.keep_with_next = True
+            p = doc.add_paragraph(); r = p.add_run(NOTE_05); r.font.size = Pt(8); p.paragraph_format.space_before = Pt(3); used += 0.25
     _word_mode(doc); doc.save(path)
 
 
@@ -1044,7 +1067,7 @@ def main():
     info["figS2_toy"] = figS2()
     info["ablation_variants"] = figS_abl(sel, dup).round(2).to_dict()
     figS_wtl(to, tl)
-    t9 = df[df.dataset.isin(DS9)].groupby("method").sec.mean().rename(index=nm).to_frame("sec")
+    t9 = selector_times().to_frame("sec")
     Z9 = cells(sel, "knn", "LF", dup)
     acc9 = Z9[Z9.index.get_level_values("dataset").isin(DS9)].groupby(level="dataset").mean().mean().rename(index=nm)
     figS_time(acc9, t9)

@@ -41,7 +41,7 @@ OUT = os.path.join(RES, "v2")
 CLFS = ["knn", "cart", "svm"]
 CTRL = "MA-GBFRS"
 MAIN = ["ALL", "FRFS", "FAR_FIE", "FS_NDEM", "FRDMAR", "FNRS", "HANDI", "GBFRS_code", "GBFRS",
-        "MAFRFS", "GBRS", "FNIB", "SFW", "MA-GBFRS", "MA-GBFRS-PF"]
+        "MAFRFS", "GBRS", "FNIB", "WFRS", "SFW", "MA-GBFRS", "MA-GBFRS-PF"]
 NAMES = {"ALL": "All features", "GBFRS_code": "GBFRS (code)"}
 STEPS = [("ABL_path", "GBFRS", "full path vs GBFRS"),
          ("ABL_margin", "GBFRS", "margin vs GBFRS"),
@@ -50,6 +50,9 @@ STEPS = [("ABL_path", "GBFRS", "full path vs GBFRS"),
          ("MA-GBFRS", "ALL", "MA-GBFRS vs all features")]
 TIE = 0.5
 SEED, REPS = 777, 2
+# methods whose grid values share one stored search per fold: the parameter that only cuts the stored path, and
+# the value for which the search was run; the other values cost no time and are left out by time_selectors.py
+SHARED = {"MAFRFS": ("frac", 0.3), "FNIB": ("frac", 0.1), "SFW": ("frac", 0.1), "WFRS": ("delta", 0.001)}
 GBRS_OPT_ONLY = ["sonar", "libras", "musk1", "arrhythmia", "hillvalley606"]
 
 
@@ -158,6 +161,15 @@ def steps(C):
     return pd.DataFrame(rows)
 
 
+def timed_runs(df):
+    """The rows whose time is that of a full selector run (see SHARED)."""
+    ok = np.ones(len(df), bool)
+    for m, (key, first) in SHARED.items():
+        i = np.flatnonzero((df.method == m).values)
+        ok[i] = [json.loads(s)[key] == first for s in df.param.values[i]]
+    return df[ok]
+
+
 def read_folds(usecols=None):
     """Every job of run_v2.py: one gzipped CSV file per dataset in results/v2_folds/."""
     files = sorted(glob.glob(os.path.join(RES, "v2_folds", "*.csv.gz")))
@@ -196,8 +208,8 @@ def main():
     pd.concat(tables).round(4).to_csv(os.path.join(OUT, "main_tests.csv"), index=False)
     pd.concat(ablation).round(4).to_csv(os.path.join(OUT, "ablation_steps.csv"), index=False)
     pd.concat(means).round(3).to_csv(os.path.join(OUT, "cell_means.csv"), index=False)
-    size = df.groupby(["method", "dataset"]).agg(nfeat=("nfeat", "mean"), sec=("sec", "mean")).reset_index()
-    size.round(3).to_csv(os.path.join(OUT, "size_time.csv"), index=False)
+    size = df.groupby(["method", "dataset"]).nfeat.mean().reset_index()
+    size.round(3).to_csv(os.path.join(OUT, "subset_size.csv"), index=False)
     open(os.path.join(OUT, "summary.txt"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
 
