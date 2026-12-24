@@ -1,42 +1,38 @@
 # MA-GBFRS: Margin-Aware Granular-Ball Fuzzy Rough Sets for Feature Selection Under Label Noise
 
-This repository holds the code, data and results for MA-GBFRS and its parameter-free variant MA-GBFRS-PF.
-Both are fuzzy rough set feature selectors built on granular-ball fuzzy rough sets (GBFRS, Xia et al.).
-MA-GBFRS makes two changes to GBFRS:
+This repository holds the code, data and fold-level results for MA-GBFRS and its parameter-free variant MA-GBFRS-PF.
+Both are feature selectors built on granular-ball fuzzy rough sets (GBFRS, Lian et al.). MA-GBFRS makes two changes to GBFRS:
 
-- **M (measure):** the lower approximation uses a radius-purity margin, p_t d_st / (d_st + r_s + r_t), between a ball and the nearest ball of another class.
-- **S (stopping):** the greedy forward search runs over the full path and keeps the prefix with the highest dependency, instead of stopping at the first step that brings no gain.
+- **Radius-purity margin:** a pair of balls is scored by d_st / (d_st + r_s + r_t), and each ball is weighted by its purity, so wide or impure balls count less.
+- **Full-path search:** the greedy forward search runs over the full path and keeps the prefix with the highest dependency, instead of stopping at the first step that brings no gain.
 
-MA-GBFRS-PF also removes the purity threshold T. It estimates T as one minus the leave-one-out 5-NN label disagreement of the training data, and splits a granular ball only when a one-sided binomial test finds its purity significantly below that estimate.
+MA-GBFRS-PF also removes the purity threshold T. It sets T to one minus the leave-one-out 5-NN label disagreement of the training data (at least 0.5), and splits a ball only when a one-sided binomial test finds its purity significantly below that value.
 
-Every comparison is reported under two protocols:
+## What is compared
 
-- **Optimistic:** each method's parameter is the grid value with the best mean test accuracy, the rule used in the GBFRS, HANDI and FNRS papers.
-- **Leakage-free:** each parameter is tuned by inner 3-fold cross-validation on the noisy training fold, and accuracy is measured on the clean test fold.
+- 14 UCI datasets with label noise of 0, 5, 10, 15, 20, 25 and 30 % in the training labels. The method was designed on the first nine. Sonar, Libras, Musk1, Arrhythmia and Hill-Valley were added after the design was fixed.
+- 15 methods: all features, FRFS, FAR_FIE, FS_NDEM, FRDMAR, FNRS, HANDI, GBFRS (as printed and as released), MAFRFS, GBRS, FNIB, SFW, MA-GBFRS and MA-GBFRS-PF.
+- Three classifiers: 5-NN, CART and SVM (RBF kernel).
+- Two protocols. **Leakage-free (LF):** the parameter is tuned by inner 3-fold cross-validation on the noisy training fold, and the accuracy is measured on the clean test fold. **Optimistic (Opt):** the parameter is the grid value with the best mean test accuracy, the rule used in the GBFRS and HANDI papers.
+- The dataset is the unit of every main test (Friedman, Nemenyi, Holm-corrected Wilcoxon). The same tests over all dataset-noise cells are given for reference only, because cells of one dataset share samples and folds.
 
-## Method names and run keys
+## Main results (5-NN, mean over 14 datasets)
 
-The result files use the run keys below. The figures and tables use the names in the first column.
+| Method | LF accuracy (%) | LF rank | Opt accuracy (%) | Opt rank |
+|---|---|---|---|---|
+| MA-GBFRS | 73.27 | 3.64 | 74.35 | 3.64 |
+| MA-GBFRS-PF | 73.01 | 5.29 | 73.01 | 9.36 |
+| GBFRS | 70.19 | 8.61 | 72.21 | 8.71 |
+| HANDI | 72.63 | 6.39 | 73.97 | 5.43 |
+| MAFRFS | 72.89 | 5.43 | 74.53 | 3.93 |
+| All features | 73.64 | 4.57 | 73.64 | 8.71 |
 
-| Name | Run key | Code |
-|---|---|---|
-| MA-GBFRS | `MS_tunedT` | `proposed_lib.VARIANTS["GT_Mratio_Spath"]` |
-| MA-GBFRS-PF | `Proposed` | `proposed_lib.VARIANTS_G2["Gestbin_Mratio_Spath"]` |
-| GBFRS (as printed in the paper) | `GBFRS` | `proposed_lib.VARIANTS["GT_Mpaper_Sfirst"]` |
-| GBFRS (released code) | `GBFRS_code` | `gbfrs_lib.gbfrs_code_reduce` |
-| FNRS, HANDI, FAR_FIE, FS_NDEM, FRDMAR, FRFS | same names | `baselines_lib.py` |
-| All features | `ALL` | kNN on all features |
-| Gest, Gsigov | `Gest`, `Gsigov` | other noise-adaptive granulations (ablation) |
+- MA-GBFRS is above GBFRS by 3.07 points (LF, p = 0.008) and 2.14 points (Opt, p = 0.002).
+- Under the leakage-free protocol MA-GBFRS does not exceed all features (-0.37 points, p = 1.000). It keeps 53 % of the features.
+- The differences from HANDI, FAR_FIE, MAFRFS, FNIB and SFW are not significant.
+- With CART and SVM the gain over GBFRS is 0.57 to 1.27 points and is not significant.
 
-## Mean accuracy over 9 datasets and 7 noise levels (%)
-
-| Method | Optimistic | Leakage-free |
-|---|---|---|
-| MA-GBFRS | 78.23 | 77.29 |
-| MA-GBFRS-PF | 77.10 | 77.10 |
-| GBFRS | 75.36 | 73.27 |
-
-All per-dataset results, ranks and statistical tests are in `results/` and `assets/`.
+All tables are in `assets/` (CSV and Word) and all tests are in `results/v2/`.
 
 ## Installation
 
@@ -46,78 +42,82 @@ Python 3.10 or later; the results were produced with Python 3.13.
 pip install -r requirements.txt
 ```
 
-## Data
+`pandoc` is needed only to put Section S-I (the proofs) into the supplementary Word file.
 
-The nine benchmark datasets are in `data/`; wdbc is loaded from scikit-learn. Sources and licences are listed in `data/README.md`. Rows are de-duplicated as in the released GBFRS code. Label noise is added to the training labels only, at 0, 5, 10, 15, 20, 25 and 30 %.
+## How to check the results
 
-## Reproducing the results
+All scripts are in `code/` and are run from that folder.
 
-All scripts are in `code/` and are run from that folder. They read from `data/` and write to `results/`, so the paths do not need changing.
+| Step | Command | Time |
+|---|---|---|
+| Recompute every mean, rank and test from the fold-level results | `python analyze_v2.py` | about 10 s |
+| Rebuild all figures, tables and the supplementary file | `python make_assets_v2.py` | about 1 min |
+| Rerun one split with all methods and compare it with the stored rows | `python check_rerun.py` | about 2 min |
+| Same for a chosen dataset, noise level, fold and methods | `python check_rerun.py wine 0.1 0 GBFRS MA-GBFRS` | under 1 min |
+| Check Propositions 1 to 4 on the data | `python check_propositions.py` | about 1 h |
 
-**Tables and figures from the saved fold-level results (a few minutes):**
+About one percent of the granular-ball runs can select a different subset on another computer, because k-means and the greedy search break floating-point ties.
 
-```
-cd code
-python summarise_ablation.py
-python summarise_g2.py dev
-python summarise_g2.py confirm
-python summarise_final.py
-python summarise_both.py
-python summarise_extra.py
-python gbfrs_summarise.py
-python make_assets.py
-python make_supplementary.py
-```
-
-**Full re-run of the experiments.** This takes far longer than the summaries. Each run is resumable: finished jobs are kept in `jobs/` and skipped on restart. Set `NJOBS` to the number of parallel workers.
+**Full rerun of the experiments** (18,620 jobs, about 330 hours on one processor core). Finished jobs are kept in `jobs/` and skipped on restart.
 
 ```
 cd code
-python gbfrs_experiments.py A                 # GBFRS reproduction, authors' protocol
+NJOBS=4 python run_v2.py              # all datasets, or name them: python run_v2.py wine sonar
+python run_v2.py collect
+python analyze_v2.py
+python make_assets_v2.py
+```
+
+GBRS rebuilds its balls for every candidate subset, so its leakage-free results cover the first nine datasets only. Set `OPT_ONLY=GBRS:sonar,GBRS:libras,GBRS:musk1,GBRS:arrhythmia,GBRS:hillvalley606` to run it in the same way.
+
+**Earlier steps on the first nine datasets**
+
+```
+python gbfrs_experiments.py A                 # GBFRS reproduction, authors' protocol (Table S1)
 SHUFFLE=1 python gbfrs_experiments.py A       # same with shuffled folds
 python gbfrs_experiments.py B                 # GBFRS reproduction, leakage-free protocol
-python run_proposed.py                        # development folds: ablation of M and S
-python run_g2.py dev                          # development folds: granulation variants
-python run_g2.py confirm                      # confirmation folds: granulation variants
-NJOBS=4 python run_final.py                   # leakage-free comparison, 13 methods
-python run_final.py collect
-NJOBS=4 python run_optimistic.py              # optimistic comparison, every grid value
-python run_optimistic.py collect
+python gbfrs_summarise.py
+python run_proposed.py                        # design stage: margin and search, folds with seed 2026
+python run_g2.py dev                          # design stage: three ball generators, folds with seed 2026
+python summarise_ablation.py
+python summarise_g2.py dev
 ```
 
-Then run the summary commands above. The development folds (`run_proposed.py`, `run_g2.py dev`) are separate from the confirmation folds used for all reported comparisons (seed 777). `results/g2_primary_choice.txt` records the granulation chosen on the development folds before the confirmation run.
+The binomial test was chosen from `run_g2.py dev`; the choice is recorded in `results/g2_primary_choice.txt`. `run_g2.py confirm` repeats the comparison on the folds of the main experiments (seed 777). These are new splits of the same nine datasets, not independent data; the five added datasets serve that purpose.
+
+## Method names and run keys
+
+| Name | Run key in `results/v2_folds/` | Code |
+|---|---|---|
+| MA-GBFRS | `MA-GBFRS` | `proposed_lib.VARIANTS["GT_Mratio_Spath"]` |
+| MA-GBFRS-PF | `MA-GBFRS-PF` | `proposed_lib.VARIANTS_G2["Gestbin_Mratio_Spath"]` |
+| Full path only | `ABL_path` | `proposed_lib.VARIANTS["GT_Mpaper_Spath"]` |
+| Margin only | `ABL_margin` | `proposed_lib.VARIANTS["GT_Mratio_Sfirst"]` |
+| Purity split, G test (other ball generators) | `GEN_purity`, `GEN_gtest` | `proposed_lib.VARIANTS_G2` |
+| GBFRS as printed in the paper | `GBFRS` | `proposed_lib.VARIANTS["GT_Mpaper_Sfirst"]` |
+| GBFRS, released code | `GBFRS_code` | `gbfrs_lib.gbfrs_code_reduce` |
+| FNRS, HANDI, FAR_FIE, FS_NDEM, FRDMAR, FRFS | same names | `baselines_lib.py` |
+| MAFRFS, GBRS, FNIB, SFW | same names | `mafrfs_lib.py`, `gbrs_lib.py`, `fnib_lib.py`, `sfw_lib.py` |
+| All features | `ALL` | classifier on all features |
+
+Each row of `results/v2_folds/<dataset>.csv.gz` is one selector run: method, parameter value, selected features (column indices in the order of selection), test accuracy of the three classifiers, inner cross-validation accuracy, and run time.
 
 ## Repository layout
 
 ```
-code/      method, baselines, experiment and summary scripts
-data/      benchmark datasets and the accuracies printed in Table II of the GBFRS paper
-results/   fold-level results (*_folds.csv, *_runs.csv) and summary tables (Table_*.csv)
-assets/    figures (TIFF, SVG, PNG) and tables of the paper, made by make_assets.py,
-           and Supplementary_Material.docx, made by make_supplementary.py
+code/      methods, experiment, summary and figure scripts, and the text of Section S-I
+data/      datasets and the accuracies printed in Table II of the GBFRS paper
+results/   v2_folds/ (fold-level results), v2/ (summary tables and tests), and the files of the earlier steps
+assets/    figures (TIFF, SVG, PNG), tables (CSV, Word) and Supplementary_Material.docx
 ```
-
-| Script | What it does |
-|---|---|
-| `gbfrs_lib.py` | Data loaders, label-noise routine, granular-ball generation, GBFRS selectors |
-| `proposed_lib.py` | The M and S changes, the noise-adaptive granulations and MA-GBFRS / MA-GBFRS-PF |
-| `baselines_lib.py` | FNRS, HANDI, FAR_FIE, FS_NDEM and FRDMAR written from the original papers; FRFS from fuzzy-rough-learn |
-| `gbfrs_experiments.py`, `gbfrs_summarise.py` | Reproduction of GBFRS |
-| `run_proposed.py`, `summarise_ablation.py` | Ablation of M and S |
-| `run_g2.py`, `summarise_g2.py` | Granulation variants on development and confirmation folds |
-| `run_final.py`, `summarise_final.py` | Leakage-free comparison |
-| `run_optimistic.py`, `summarise_both.py` | Optimistic comparison and both protocols side by side |
-| `summarise_extra.py` | Optimistic W/T/L of MA-GBFRS and the 25-30 % noise comparison |
-| `make_assets.py` | Figures and tables |
-| `make_supplementary.py` | One Word file with Figs. S1-S6 and Tables S1-S16 |
 
 ## Acknowledgements
 
-GBFRS is the work of S. Xia, X. Lian, B. Sang, G. Wang and X. Gao ("GBFRS: Robust Fuzzy Rough Sets via Granular-ball Computing", arXiv:2501.18413). Their code is at https://github.com/lianxiaoyu724/GBFRS. The label-noise routine, the purity-threshold granular-ball generation and `gbfrs_code_reduce()` in `gbfrs_lib.py` follow that released code so that GBFRS is compared as its authors ran it; these parts remain the work of the GBFRS authors. The interpretation choices made for each baseline are listed in the header of `baselines_lib.py`.
+GBFRS is the work of X. Lian, S. Xia, B. Sang, G. Wang and X. Gao ("GBFRS: Robust Fuzzy Rough Sets via Granular Ball Computing", doi:10.1109/TNNLS.2026.3681370). Their code is at https://github.com/lianxiaoyu724/GBFRS. The label-noise routine, the purity-threshold ball generation and `gbfrs_code_reduce()` in `gbfrs_lib.py` follow that released code so that GBFRS is compared as its authors ran it; these parts remain the work of the GBFRS authors. The interpretation choices made for each compared method are listed in the header of its file.
 
 ## Citation
 
-If you use this code, please cite the accompanying paper. Citation details: [to be added].
+If you use this code, please cite the accompanying paper. Citation details: [to be added]. The archived code and results have the DOI 10.5281/zenodo.25096023.
 
 ## Licence
 
