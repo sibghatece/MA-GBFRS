@@ -1,0 +1,8 @@
+method,feat_fraction,sec_per_fold
+ALL,1.0,0.0
+GT_Mpaper_Sfirst,0.6646,1.2586
+GT_Mratio_Spath,0.7049,1.4851
+Gsig_Mratio_Spath,0.584,0.0249
+Gest_Mratio_Spath,0.7109,0.0776
+Gestbin_Mratio_Spath,0.679,0.0731
+Gsigov_Mratio_Spath,0.6956,0.0926

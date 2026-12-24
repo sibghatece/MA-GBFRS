@@ -1,0 +1,1 @@
+PRIMARY (fixed before confirmation, rule = highest dev mean): Gestbin_Mratio_Spath

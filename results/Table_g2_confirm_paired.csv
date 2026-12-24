@@ -1,0 +1,17 @@
+method,vs,mean_diff,wins,ties,losses,p
+GT_Mpaper_Sfirst,ALL,-0.04,11,19,33,0.0001
+GT_Mpaper_Sfirst,GT_Mratio_Spath,-0.0394,9,16,38,0.0
+GT_Mratio_Spath,ALL,-0.0006,21,24,18,0.4883
+GT_Mratio_Spath,GT_Mpaper_Sfirst,0.0394,38,16,9,0.0
+Gsig_Mratio_Spath,ALL,-0.0074,18,11,34,0.0273
+Gsig_Mratio_Spath,GT_Mpaper_Sfirst,0.0326,30,9,24,0.0396
+Gsig_Mratio_Spath,GT_Mratio_Spath,-0.0068,14,13,36,0.0039
+Gest_Mratio_Spath,ALL,-0.001,21,23,19,0.8922
+Gest_Mratio_Spath,GT_Mpaper_Sfirst,0.039,32,22,9,0.0
+Gest_Mratio_Spath,GT_Mratio_Spath,-0.0004,14,33,16,0.7962
+Gestbin_Mratio_Spath,ALL,-0.0026,22,20,21,0.991
+Gestbin_Mratio_Spath,GT_Mpaper_Sfirst,0.0374,38,14,11,0.0
+Gestbin_Mratio_Spath,GT_Mratio_Spath,-0.0021,13,31,19,0.1209
+Gsigov_Mratio_Spath,ALL,-0.0045,20,18,25,0.2279
+Gsigov_Mratio_Spath,GT_Mpaper_Sfirst,0.0355,36,12,15,0.0004
+Gsigov_Mratio_Spath,GT_Mratio_Spath,-0.004,14,23,26,0.0228
