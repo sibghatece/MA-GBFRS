@@ -52,6 +52,7 @@ import mafrfs_lib as MF
 import gbrs_lib as GB
 import fnib_lib as FN
 import sfw_lib as SW
+import wfrs_lib as WF
 
 JOBDIR = os.path.join(ROOT, "jobs", "v2")
 NOISE = [0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
@@ -78,6 +79,7 @@ METHODS = {
     "GBRS":       (lambda X, y, p, r: GB.gbrs_reduce(X, y, **p), GB.grid),
     "FNIB":       (lambda X, y, p, r: FN.fnib_reduce(X, y, **p), lambda d: FN.GRID),
     "SFW":        (lambda X, y, p, r: SW.sfw_reduce(X, y, **p), lambda d: SW.GRID),
+    "WFRS":       (lambda X, y, p, r: WF.wfrs_reduce(X, y, **p), lambda d: WF.GRID),
 }
 for _name, (_fn, _grid) in BL.BASELINES.items():
     METHODS[_name] = ((lambda f: (lambda X, y, p, r: f(X, y, **p)))(_fn), (lambda g: (lambda d: g))(_grid))
@@ -85,7 +87,7 @@ for _name, (_fn, _grid) in BL.BASELINES.items():
 
 def _set_cap(d):
     cap = KCAP if d > WIDE else None
-    for mod in (G, P, BL, MF, GB, FN, SW):
+    for mod in (G, P, BL, MF, GB, FN, SW, WF):
         mod.KMAX = cap
 
 
@@ -230,6 +232,6 @@ if __name__ == "__main__":
     meths = os.environ.get("METHODS", "").split(",") if os.environ.get("METHODS") else ["ALL"] + list(METHODS)
     jobs = all_jobs(dsets, meths)
     # longest jobs first so that the workers finish together
-    order = {m: i for i, m in enumerate(["FNIB", "GBRS", "MAFRFS", "SFW", "FAR_FIE", "FNRS", "HANDI", "FS_NDEM"])}
+    order = {m: i for i, m in enumerate(["FNIB", "GBRS", "MAFRFS", "WFRS", "SFW", "FAR_FIE", "FNRS", "HANDI", "FS_NDEM"])}
     jobs.sort(key=lambda j: order.get(j[6], 99))
     run_all(jobs, int(os.environ.get("NJOBS", "2")))
