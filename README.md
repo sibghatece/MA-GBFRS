@@ -31,6 +31,7 @@ MA-GBFRS-PF also removes the purity threshold T. It sets T to one minus the leav
 - MA-GBFRS is above GBFRS by 3.07 points (LF, p = 0.009) and 2.14 points (Opt, p = 0.003).
 - Under the leakage-free protocol MA-GBFRS does not exceed all features (-0.37 points, p = 1.000). It keeps 53 % of the features.
 - The differences from HANDI, FAR_FIE, MAFRFS, FNIB, WFRS and SFW are not significant.
+- With equal 5-NN distances broken at random instead of by row order, MA-GBFRS keeps the best mean rank and its gain over GBFRS is 2.34 points (LF, p = 0.017) and 1.84 points (Opt, p = 0.002).
 - With CART and SVM the gain over GBFRS is 0.57 to 1.27 points and is not significant.
 
 All tables are in `assets/` (CSV and Word) and all tests are in `results/v2/`.
@@ -55,6 +56,7 @@ All scripts are in `code/` and are run from that folder.
 | Rebuild all figures, tables and the supplementary file | `python make_assets_v2.py` | about 1 min |
 | Rerun one split with all methods and compare it with the stored rows | `python check_rerun.py` | about 2 min |
 | Same for a chosen dataset, noise level, fold and methods | `python check_rerun.py wine 0.1 0 GBFRS MA-GBFRS` | under 1 min |
+| Score 5-NN again with equal distances broken at random (Tables S24 and S25) | `python check_ties.py` | about 2 min |
 | Time all selectors on one processor core (Table IV, Fig. S4) | `python time_selectors.py` | 30 to 60 min |
 | Check Propositions 1 to 4 on the data | `python check_propositions.py` | about 1 h |
 
@@ -113,6 +115,11 @@ data/      datasets and the accuracies printed in Table II of the GBFRS paper
 results/   v2_folds/ (fold-level results), v2/ (summary tables and tests), and the files of the earlier steps
 assets/    figures (TIFF, SVG, PNG), tables (CSV, Word) and Supplementary_Material.docx
 ```
+
+## Version notes
+
+- **1.2.1:** `estimate_eta()` leaves the sample itself out of its own vote also when other samples have the same feature values. This raises the estimate on Primary-tumor only, where the threshold stays at its lower limit of 0.5, so no selected subset, accuracy or test changes. Fig. 5 now uses all ten training folds. `check_ties.py` and Tables S24 and S25 are new.
+- **1.2.0:** WFRS added as the sixteenth method.
 
 ## Acknowledgements
 
