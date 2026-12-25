@@ -6,6 +6,7 @@ Reads (no feature selector is re-run):
   ../results/v2_folds/*.csv.gz                     every job of run_v2.py (written by run_v2.py collect)
   ../results/Table_R1_reproduction_vs_paper.csv    reproduction of GBFRS under the authors' protocol
   ../results/v2/selector_times.csv                 run times (written by time_selectors.py)
+  ../results/v2/tie_check*.csv                     5-NN results with ties broken at random (written by check_ties.py)
   ../data/gbfrs_published_table2.csv               accuracies printed in Table II of the GBFRS paper
 The parameter choice of both protocols, the dropped zero-flip cells and every statistical test come from
 analyze_v2.py (select, zero_flip_cells, compare, steps), so every number here matches results/v2/*.csv.
@@ -15,7 +16,7 @@ dependency along the greedy path, and toy balls for two schematics.
 Output (ASSETS_OUT, default ../assets):
   Fig01-Fig05, FigS1-FigS6   1200-dpi greyscale TIFF, SVG in svg/, 300-dpi PNG in preview/
   Tables_main.docx           Tables I-VI (best value per column in bold)
-  Supplementary_Material.docx  Section S-I (from supplement_proofs.md, needs pandoc), Figs. S1-S6, Tables S1-S23
+  Supplementary_Material.docx  Section S-I (from supplement_proofs.md, needs pandoc), Figs. S1-S6, Tables S1-S25
   Table_*.csv, captions.txt, data/ (checks and run information)
 Usage:  python make_assets_v2.py
 """
@@ -119,7 +120,7 @@ def tests(sel, dup, clf, tag, level="datasets", methods=None, datasets=None):
 
 # ============================================================================ light checks
 def check_eta():
-    """Impurity estimate (leave-one-out 5-NN disagreement) on the 5 training folds of repeat 0."""
+    """Impurity estimate (leave-one-out 5-NN disagreement) on the ten training folds."""
     import proposed_lib as P
     from sklearn.model_selection import RepeatedStratifiedKFold
     rows = []
@@ -127,12 +128,10 @@ def check_eta():
         X, y = G.load_dataset(d)
         for k, (tr, te) in enumerate(RepeatedStratifiedKFold(n_splits=5, n_repeats=2, random_state=777).split(X, y)):
             rep, fold = divmod(k, 5)
-            if rep:
-                break
             Xtr = G.minmax_fit(X[tr])(X[tr])
             for r in NOISE:
                 ytr = G.add_label_noise(y[tr], r, np.random.RandomState(7919 * rep + 31 * fold + int(r * 100) + 777))
-                rows.append(dict(dataset=d, noise=r, fold=fold, eta_hat=P.estimate_eta(Xtr, ytr),
+                rows.append(dict(dataset=d, noise=r, rep=rep, fold=fold, eta_hat=P.estimate_eta(Xtr, ytr),
                                  actual=float(np.mean(ytr != y[tr]))))
     return pd.DataFrame(rows)
 
@@ -377,9 +376,9 @@ def fig_cd(t_opt, t_lf, n):
 def fig05(eta):
     # Methods: Fig05_noise_estimate
     # 1. Impurity estimate = leave-one-out 5-NN label disagreement on each noisy training fold
-    #    (repeat 0, 5 folds, 14 datasets).
-    # 2. Thin grey lines: each dataset (mean of 5 folds); black line: mean of the 14 datasets.
-    # 3. x axis: actual share of changed training labels (mean of 5 folds); dashed line: estimate = actual.
+    #    (10 folds, 14 datasets).
+    # 2. Thin grey lines: each dataset (mean of 10 folds); black line: mean of the 14 datasets.
+    # 3. x axis: actual share of changed training labels (mean of 10 folds); dashed line: estimate = actual.
     fig, ax = plt.subplots(figsize=(3.5, 2.5))
     g = eta.groupby(["dataset", "noise"]).eta_hat.mean().unstack("noise")
     a = eta.groupby(["dataset", "noise"]).actual.mean().unstack("noise")
@@ -809,6 +808,33 @@ def build_tables(df, sel, dup, eta, published):
     S["steps"] = ("Ablation steps with CART and SVM", tab,
                   {(i, c) for i in tab.index for c in ("LF: p (Holm)", "Opt: p (Holm)")
                    if tab.loc[i, c] == "<0.001" or float(tab.loc[i, c]) < 0.05})
+    # ---- 5-NN results when equal distances are broken at random (written by check_ties.py)
+    V2 = os.path.join(ROOT, "results", "v2")
+    tie = pd.read_csv(os.path.join(V2, "tie_check.csv")); tie = tie[tie.ties == "random"].set_index(["protocol", "method"])
+    cols, rows = ["Acc (%)", "Rank", "W/T/L", "p (Holm)"], []
+    for k in MAIN:
+        r = [nm(k)]
+        for tag in ("LF", "Opt"):
+            if (tag, k) not in tie.index:
+                r += ["-"] * 4; continue
+            v = tie.loc[(tag, k)]
+            r += [f2(v.mean_acc), f2(v.mean_rank)] + (["-", "-"] if k == "MA-GBFRS" else [v.WTL, fp(v.p_holm)])
+        rows.append(r)
+    tab = pd.DataFrame(rows, columns=["Method"] + [f"{t}: {c}" for t in ("LF", "Opt") for c in cols])
+    S["ties"] = ("5-NN accuracy, mean rank and tests with distance ties broken at random", tab,
+                 best_bold(tab, ["Opt: Acc (%)", "LF: Acc (%)"], "max") | best_bold(tab, ["Opt: Rank", "LF: Rank"], "min"))
+    ts = pd.read_csv(os.path.join(V2, "tie_check_steps.csv")); ts = ts[ts.ties == "random"]
+    lab = {("ABL_path", "GBFRS"): "Full path vs GBFRS", ("ABL_margin", "GBFRS"): "Margin vs GBFRS",
+           ("MA-GBFRS", "ABL_path"): "Margin added to full path", ("MA-GBFRS", "ABL_margin"): "Full path added to margin",
+           ("MA-GBFRS", "ALL"): "MA-GBFRS vs all features"}
+    rows = []
+    for k, name in lab.items():
+        v = {t: ts[(ts.protocol == t) & (ts.variant == k[0]) & (ts.without == k[1])].iloc[0] for t in ("LF", "Opt")}
+        rows.append([name] + [x for t in ("LF", "Opt") for x in (f"{v[t].gain:+.2f}", f"{v[t].median_gain:+.2f}", fp(v[t].p_holm))])
+    tab = pd.DataFrame(rows, columns=["Step"] + [f"{t}: {c}" for t in ("LF", "Opt") for c in ("Δ", "Median Δ", "p (Holm)")])
+    S["ties_steps"] = ("5-NN ablation steps with distance ties broken at random", tab,
+                       {(i, c) for i in tab.index for c in ("LF: p (Holm)", "Opt: p (Holm)")
+                        if tab.loc[i, c] == "<0.001" or float(tab.loc[i, c]) < 0.05})
     return arrange(T, B, S) + (info,)
 
 
@@ -829,7 +855,7 @@ def arrange(T, B, S):
     S = dict(S); S["reproduction"] = (T["III"][0], T["III"][1], set())
     nz = [f"{int(round(n * 100)):02d}" for n in NOISE]
     keys = (["reproduction", "acc_knn", "lf_gbrs", "cells"] + [f"noise_LF_{n}" for n in nz] + [f"noise_Opt_{n}" for n in nz]
-            + ["acc_cart", "acc_svm", "tests_cart", "tests_svm", "steps"])
+            + ["acc_cart", "acc_svm", "tests_cart", "tests_svm", "steps", "ties", "ties_steps"])
     assert set(keys) == set(S), set(keys) ^ set(S)
     return Tn, Bn, {k: (S[k][0], lf_first(S[k][1]), S[k][2]) for k in keys}
 

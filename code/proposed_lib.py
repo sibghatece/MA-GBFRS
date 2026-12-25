@@ -133,8 +133,8 @@ def estimate_eta(X, y, k=5):
     """Leave-one-out k-NN label disagreement of the training fold:
     share of samples whose k nearest other samples vote for another label
     (label noise plus class overlap = impurity that splitting cannot remove)."""
-    nn = NearestNeighbors(n_neighbors=min(k + 1, len(y))).fit(X)
-    idx = nn.kneighbors(X, return_distance=False)[:, 1:]
+    nn = NearestNeighbors(n_neighbors=min(k, len(y) - 1)).fit(X)
+    idx = nn.kneighbors(return_distance=False)       # the sample itself is left out, also when other samples share its features
     pred = np.array([Counter(y[r].tolist()).most_common(1)[0][0] for r in idx])
     return float(np.mean(pred != y))
 

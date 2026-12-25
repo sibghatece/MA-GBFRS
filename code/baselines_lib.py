@@ -12,7 +12,7 @@ selected feature indices in the order they were added.
                          variable-precision lower approximation: x in D_i is positive if
                          I([x]^lam_B, D~_i) >= alpha, I(A,B) = |{y : A(y) <= B(y)}| / |U|;
                          dependency = |POS| / |U|; greedy forward search while SIG > 0.
-  handi_reduce   HANDI   Wang, Wang, Chen, Hu, Qian, IEEE TNNLS 29(7) (2018) 2986-2999
+  handi_reduce   HANDI   Wang, Hu, Wang, Chen, Qian, Dong, IEEE TNNLS 29(7) (2018) 2986-2999
                          doi:10.1109/TNNLS.2017.2710422
                          crisp neighborhood relation, Chebyshev distance <= delta;
                          H(D|B) = log(|R_B| / |R_B n R_D|); SIG = H(D|red) - H(D|red+a);
