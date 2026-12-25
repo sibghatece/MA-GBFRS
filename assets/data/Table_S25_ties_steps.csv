@@ -1,0 +1,6 @@
+Step,LF: Δ,LF: Median Δ,LF: p (Holm),Opt: Δ,Opt: Median Δ,Opt: p (Holm)
+Full path vs GBFRS,+1.49,+0.33,0.192,+0.76,+0.03,0.826
+Margin vs GBFRS,+2.02,+0.93,0.026,+1.70,+1.20,<0.001
+Margin added to full path,+0.85,+1.18,0.066,+1.08,+1.13,<0.001
+Full path added to margin,+0.32,+0.04,0.246,+0.13,+0.00,0.826
+MA-GBFRS vs all features,-0.34,-0.02,0.952,+0.67,+0.68,0.126
